@@ -1,3 +1,5 @@
+public import Cardinal
+
 extension Glob {
 
     public struct Options: Sendable, Hashable {
@@ -8,7 +10,7 @@ extension Glob {
 
         public var followSymlinks: Bool
 
-        public var maxDepth: Int?
+        public var maxDepth: Cardinal?
 
         public var ordering: Ordering
 
@@ -18,7 +20,7 @@ extension Glob {
             caseInsensitive: Bool = false,
             dotfiles: Dotfile = .explicit,
             followSymlinks: Bool = false,
-            maxDepth: Int? = nil,
+            maxDepth: Cardinal? = nil,
             ordering: Ordering = .deterministic,
             onError: Error.Policy = .fail
         ) {
@@ -29,5 +31,13 @@ extension Glob {
             self.ordering = ordering
             self.onError = onError
         }
+    }
+}
+
+extension Glob.Options {
+
+    @available(*, deprecated, message: "rewrite: Glob.Options(maxDepth: Cardinal(UInt($0)))")
+    public init(maxDepth: Int) {
+        self.init(maxDepth: Cardinal(UInt(maxDepth)))
     }
 }

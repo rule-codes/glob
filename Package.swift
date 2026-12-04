@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Glob", targets: ["Glob"]),
-
-        .library(name: "Glob Foundation Integration", targets: ["Glob Foundation Integration"]),
-        .library(name: "Glob Test Support", targets: ["Glob Test Support"]),
+        .library(name: "Glob", targets: ["Glob"])
     ],
     traits: [
         .trait(name: "Parser", description: "Absorbed Parser integration")
@@ -26,6 +23,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/checkpoint", branch: "main"),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/iterator", branch: "main"),
@@ -37,6 +35,7 @@ let package = Package(
             dependencies: [
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "Cursor", package: "cursor"),
                 .product(name: "Iterator", package: "iterator"),
@@ -45,32 +44,15 @@ let package = Package(
             path: "Sources/Glob"
         ),
 
-        .target(
-            name: "Glob Foundation Integration",
-            dependencies: [
-                .target(name: "Glob")
-            ],
-            path: "Sources/Glob Foundation Integration"
-        ),
-        .target(
-            name: "Glob Test Support",
-            dependencies: [
-                .target(name: "Glob")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Glob Tests",
             dependencies: [
                 .target(name: "Glob"),
-                .target(name: "Glob Test Support"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cursor", package: "cursor"),
+                .product(name: "Parser", package: "parser"),
             ],
             path: "Tests/Glob Tests"
-        ),
-        .testTarget(
-            name: "Absorbed swift-glob-parser Glob Parser Tests",
-            dependencies: [.product(name: "Byte", package: "byte"), .product(name: "Cursor", package: "cursor"), .target(name: "Glob"), .product(name: "Parser", package: "parser")],
-            path: "Tests/Absorbed/swift-glob-parser/Glob Parser Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
