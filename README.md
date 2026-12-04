@@ -1,6 +1,6 @@
 # glob
 
-Use this package when you need a glob pattern as a value: to compile pattern text such as `Sources/**/*.swift` into path segments, to tell pattern text from a plain path with `Glob.isPattern(_:)`, or to carry `Glob.Options` and `Glob.Error` between the code that writes a pattern and the code that applies it. Start from `Glob.Pattern`, built with `Glob.Pattern.parse(_:)` or streamed from a byte cursor by `Glob.Pattern.Parser`. This package does not match paths or walk directories. For that, use the directory glob in swift-file-system, which consumes these values.
+Use this package when you need a glob pattern as a value: to compile pattern text such as `Sources/**/*.swift` into path segments, to tell pattern text from a plain path with `Glob.isPattern(_:)`, or to carry `Glob.Options` and `Glob.Error` between the code that writes a pattern and the code that applies it. Start from `Glob.Pattern`, built with `try Glob.Pattern("Sources/**/*.swift")` or `Glob.Pattern.parse(_:)`, or streamed from a byte cursor by `Glob.Pattern.Parser`. This package does not match paths or walk directories. For that, use the directory glob in swift-file-system, which consumes these values.
 
 ## Laws
 
@@ -11,4 +11,4 @@ Use this package when you need a glob pattern as a value: to compile pattern tex
 - In a class, a first `!` or `^` negates it. A `]` right after `[` is an `emptyClass` failure, so `]` cannot be a member. A `-` directly before the closing `]` is a literal member. A range whose start is above its end is `invalidRange`. A class with no closing `]` is `unterminatedClass`.
 - In `Glob.Error.invalidPattern`, `pattern` is the failing segment, not the whole text, and `position` is a 1-based Unicode-scalar offset into that segment.
 - `Glob.Pattern.Parser` consumes all remaining input when it succeeds. When it fails, it restores the cursor to where parsing started.
-- A `Glob.Pattern` string literal that fails to parse stops the program.
+- `Glob.Pattern` is not `ExpressibleByStringLiteral`. Pattern text is parsed with `try Glob.Pattern(_:)` or `Glob.Pattern.parse(_:)`, and text that does not parse throws `Glob.Error`; it never stops the program.

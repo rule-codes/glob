@@ -144,7 +144,6 @@
             let source = "Sources//**/*.swift"
             let parsed = try Glob.Pattern.parse(source)
             let initialized = try Glob.Pattern(source)
-            let literal: Glob.Pattern = "Sources//**/*.swift"
             var input = [Byte](utf8: source)[...]
             let streamed = try Glob.Pattern.parser.parse(&input)
             let segments: [Glob.Segment] = [
@@ -153,7 +152,7 @@
                 .doubleStar,
                 .pattern([.star, .literal(Array(".swift".utf8))]),
             ]
-            for pattern in [parsed, initialized, literal, streamed] {
+            for pattern in [parsed, initialized, streamed] {
                 #expect(pattern.raw == source)
                 #expect(pattern.segments == segments)
                 #expect(pattern.isRecursive)
