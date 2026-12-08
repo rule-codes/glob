@@ -1,9 +1,0 @@
-description: "Glob pattern types for Swift, supporting POSIX wildcards, recursive `**`, and Unicode-scalar character classes."
-topics:
-  - primitives
-  - parsing
-  - file-system
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
