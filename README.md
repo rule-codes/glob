@@ -1,6 +1,6 @@
 # glob
 
-Use this package when you need a glob pattern as a value: to compile pattern text such as `Sources/**/*.swift` into path segments, to tell pattern text from a plain path with `Glob.isPattern(_:)`, or to carry `Glob.Options` and `Glob.Error` between the code that writes a pattern and the code that applies it. Start from `Glob.Pattern`, built with `try Glob.Pattern("Sources/**/*.swift")` or `Glob.Pattern.parse(_:)`, or streamed from a byte cursor by `Glob.Pattern.Parser`. This package does not match paths or walk directories. For that, use the directory glob in swift-file-system, which consumes these values.
+Use this package when you need a glob pattern as a value: to compile pattern text such as `Sources/**/*.swift` into path segments, to tell pattern text from a plain path with `Glob.isPattern(_:)`, or to carry `Glob.Options` and `Glob.Error` between the code that writes a pattern and the code that applies it. Start from `Glob.Pattern`, built with `try Glob.Pattern("Sources/**/*.swift")` or `Glob.Pattern.parse(_:)`, or streamed from a byte cursor by `Glob.Pattern.Parser`. This package does not match paths or walk directories. For that, use the directory glob in file-system, which consumes these values.
 
 ## Laws
 
