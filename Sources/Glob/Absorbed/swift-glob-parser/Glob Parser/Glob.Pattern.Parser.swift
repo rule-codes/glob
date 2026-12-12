@@ -24,6 +24,7 @@
 
         public typealias Body = Never
 
+        @inlinable
         public func parse(_ input: inout Base) throws(Glob.Error) -> Glob.Pattern {
             let mark = input.checkpoint
             var bytes: [Swift::UInt8] = []
@@ -43,6 +44,7 @@
             let patternString = Swift::String(decoding: bytes, as: Swift::UTF8.self)
             let parts = patternString.split(separator: "/", omittingEmptySubsequences: false)
             var compiledSegments: [Glob.Segment] = []
+            compiledSegments.reserveCapacity(parts.count)
 
             for (index, part) in parts.enumerated() {
 
@@ -74,6 +76,7 @@
             segmentIndex: Swift::Int
         ) throws(Glob.Error) -> [Glob.Atom] {
             var atoms: [Glob.Atom] = []
+            atoms.reserveCapacity(segment.unicodeScalars.count)
             var literal: [Swift::UInt8] = []
             // swift-linter:disable:next string utf8 scanning
             // REASON: POSIX.1-2017 XCU 2.13.1: each pattern character and bracket-expression member is one character, here one Unicode scalar; `Glob.Scalar.Class` holds scalar values and `position` counts scalars.
@@ -118,9 +121,11 @@
                         )
                     }
                     position += 1
+                    if literal.isEmpty { literal.reserveCapacity(segment.utf8.count) }
                     appendUTF8(next, to: &literal)
 
                 default:
+                    if literal.isEmpty { literal.reserveCapacity(segment.utf8.count) }
                     appendUTF8(scalar, to: &literal)
                 }
             }

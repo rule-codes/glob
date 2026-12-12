@@ -34,8 +34,7 @@ extension Glob {
 
         @inlinable
         public static func parse(_ pattern: Swift::String) throws(Glob.Error) -> Self {
-            var input = [Byte](utf8: pattern)[...]
-            return try Self.Parser<ArraySlice<Byte>>().parse(&input)
+            try Self.Parser<ArraySlice<Byte>>.compile(Swift::Array(pattern.utf8))
         }
     }
 #endif
