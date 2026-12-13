@@ -18,7 +18,11 @@
         func `Glob pattern parser parse by hand`() {
             Self.record("Glob.Pattern.Parser.parse(_:)", expected: 8) {
                 var input = Self.globInput
-                Benchmark.consume(try? Glob.Pattern.Parser<ArraySlice<Byte>>().parse(&input))
+                do throws(Glob.Error) {
+                    Benchmark.consume(try Glob.Pattern.Parser<ArraySlice<Byte>>().parse(&input))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
 
@@ -30,14 +34,22 @@
         @Test
         func `Glob pattern init by hand`() {
             Self.record("Glob.Pattern.init(_:)", expected: 7) {
-                Benchmark.consume(try? Glob.Pattern("Sources/*.swift"))
+                do throws(Glob.Error) {
+                    Benchmark.consume(try Glob.Pattern("Sources/*.swift"))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
 
         @Test
         func `Glob pattern parse by hand`() {
             Self.record("Glob.Pattern.parse(_:)", expected: 7) {
-                Benchmark.consume(try? Glob.Pattern.parse("Sources/*.swift"))
+                do throws(Glob.Error) {
+                    Benchmark.consume(try Glob.Pattern.parse("Sources/*.swift"))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
     }

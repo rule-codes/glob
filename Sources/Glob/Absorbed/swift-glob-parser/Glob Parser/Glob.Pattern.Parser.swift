@@ -76,7 +76,7 @@
             segmentIndex: Swift::Int
         ) throws(Glob.Error) -> [Glob.Atom] {
             var atoms: [Glob.Atom] = []
-            atoms.reserveCapacity(segment.unicodeScalars.count)
+            atoms.reserveCapacity(segment.utf8.count)
             var literal: [Swift::UInt8] = []
             // swift-linter:disable:next string utf8 scanning
             // REASON: POSIX.1-2017 XCU 2.13.1: each pattern character and bracket-expression member is one character, here one Unicode scalar; `Glob.Scalar.Class` holds scalar values and `position` counts scalars.

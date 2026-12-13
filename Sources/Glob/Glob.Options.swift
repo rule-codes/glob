@@ -33,36 +33,3 @@ extension Glob {
         }
     }
 }
-
-extension Glob.Options {
-
-    @available(*, deprecated, renamed: "depth")
-    public var maxDepth: Cardinal? {
-        get { depth }
-        set { depth = newValue }
-    }
-
-    @available(*, deprecated, renamed: "init(caseInsensitive:dotfiles:followSymlinks:depth:ordering:onError:)")
-    public init(
-        caseInsensitive: Bool = false,
-        dotfiles: Dotfile = .explicit,
-        followSymlinks: Bool = false,
-        maxDepth: Cardinal?,
-        ordering: Ordering = .deterministic,
-        onError: Error.Policy = .fail
-    ) {
-        self.init(
-            caseInsensitive: caseInsensitive,
-            dotfiles: dotfiles,
-            followSymlinks: followSymlinks,
-            depth: maxDepth,
-            ordering: ordering,
-            onError: onError
-        )
-    }
-
-    @available(*, deprecated, message: "rewrite: Glob.Options(depth: Cardinal(UInt($0)))")
-    public init(maxDepth: Int) {
-        self.init(depth: Cardinal(UInt(maxDepth)))
-    }
-}
