@@ -1,6 +1,6 @@
 extension Glob {
 
-    public enum Error: Swift::Error, Sendable, Hashable {
+    public enum Error: Swift::Error, Hashable {
 
         case invalidPattern(pattern: Swift::String, position: Int, reason: Parse)
 

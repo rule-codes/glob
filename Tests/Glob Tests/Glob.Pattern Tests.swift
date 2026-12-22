@@ -86,3 +86,19 @@ extension `Glob.Pattern Tests` {
         }
     }
 }
+
+extension `Glob.Pattern Tests` {
+    @Suite
+    struct `Options state how a pattern is expanded` {
+        @Test
+        func `Options by default leave hidden files out, keep to the tree and stop at the first error`() {
+            let options = Glob.Options()
+            #expect(options.dotfiles == .explicit)
+            #expect(!options.followSymlinks)
+            #expect(options.onError == .fail)
+            #expect(options.ordering == .deterministic)
+            #expect(options.depth == nil)
+            #expect(!options.caseInsensitive)
+        }
+    }
+}

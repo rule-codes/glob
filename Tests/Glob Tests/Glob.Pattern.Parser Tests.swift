@@ -193,6 +193,13 @@
             #expect(!scalarClass.matches("a"))
             #expect(scalarClass.matches("b"))
         }
+
+        @Test
+        func `A class matches the scalars inside its ranges, both ends included`() {
+            let digits = Glob.Scalar.Class(negated: false, ranges: [0x30...0x39, 0x61...0x66], scalars: [0x5F])
+            for scalar in ["0", "5", "9", "a", "f", "_"] as [Unicode.Scalar] { #expect(digits.matches(scalar), "\(scalar)") }
+            for scalar in ["/", ":", "`", "g"] as [Unicode.Scalar] { #expect(!digits.matches(scalar), "\(scalar)") }
+        }
     }
 
     extension Glob.Pattern.`Parsing glob patterns preserves their compiled representation`.`Empty and malformed syntax produces the declared result` {
