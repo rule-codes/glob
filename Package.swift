@@ -28,11 +28,13 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/iterator", branch: "main"),
         .package(url: "https://github.com/rule-codes/parser", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
             name: "Glob",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),

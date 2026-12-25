@@ -1,35 +1,21 @@
 public import Cardinal
+internal import Product_Macro
 
 extension Glob {
 
+    @Memberwise
     public struct Options: Sendable, Hashable {
 
-        public var caseInsensitive: Bool
+        public var caseInsensitive: Bool = false
 
-        public var dotfiles: Dotfile
+        public var dotfiles: Dotfile = .explicit
 
-        public var followSymlinks: Bool
+        public var followSymlinks: Bool = false
 
         public var depth: Cardinal?
 
-        public var ordering: Ordering
+        public var ordering: Ordering = .deterministic
 
-        public var onError: Error.Policy
-
-        public init(
-            caseInsensitive: Bool = false,
-            dotfiles: Dotfile = .explicit,
-            followSymlinks: Bool = false,
-            depth: Cardinal? = nil,
-            ordering: Ordering = .deterministic,
-            onError: Error.Policy = .fail
-        ) {
-            self.caseInsensitive = caseInsensitive
-            self.dotfiles = dotfiles
-            self.followSymlinks = followSymlinks
-            self.depth = depth
-            self.ordering = ordering
-            self.onError = onError
-        }
+        public var onError: Error.Policy = .fail
     }
 }
