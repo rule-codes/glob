@@ -1,4 +1,5 @@
 #if Parser
+    import ASCII
     public import Byte
     import Checkpoint
     public import Cursor
@@ -78,9 +79,7 @@
             var atoms: [Glob.Atom] = []
             atoms.reserveCapacity(segment.utf8.count)
             var literal: [Swift::UInt8] = []
-            // swift-linter:disable:next string utf8 scanning
-            // REASON: POSIX.1-2017 XCU 2.13.1: each pattern character and bracket-expression member is one character, here one Unicode scalar; `Glob.Scalar.Class` holds scalar values and `position` counts scalars.
-            var iterator = segment.unicodeScalars.makeIterator()
+            var iterator = segment.utf8.makeIterator()
             var position = 0
 
             func flushLiteral() {
@@ -90,19 +89,19 @@
                 }
             }
 
-            while let scalar = iterator.next() {
-                position += 1
+            while let byte = iterator.next() {
+                if !UTF8.isContinuation(byte) { position += 1 }
 
-                switch scalar {
-                case "*":
+                switch byte {
+                case ASCII.Character.Graphic.asterisk:
                     flushLiteral()
                     atoms.append(.star)
 
-                case "?":
+                case ASCII.Character.Graphic.questionMark:
                     flushLiteral()
                     atoms.append(.question)
 
-                case "[":
+                case ASCII.Character.Graphic.leftBracket:
                     flushLiteral()
                     let scalarClass = try parseScalarClass(
                         &iterator,
@@ -111,7 +110,7 @@
                     )
                     atoms.append(.scalar(scalarClass))
 
-                case "\\":
+                case ASCII.Character.Graphic.reverseSlant:
 
                     guard let next = iterator.next() else {
                         throw .invalidPattern(
@@ -122,11 +121,11 @@
                     }
                     position += 1
                     if literal.isEmpty { literal.reserveCapacity(segment.utf8.count) }
-                    appendUTF8(next, to: &literal)
+                    literal.append(next)
 
                 default:
                     if literal.isEmpty { literal.reserveCapacity(segment.utf8.count) }
-                    appendUTF8(scalar, to: &literal)
+                    literal.append(byte)
                 }
             }
 
@@ -135,28 +134,22 @@
         }
 
         @usableFromInline
-        static func appendUTF8(_ scalar: Unicode.Scalar, to bytes: inout [Swift::UInt8]) {
-            let v = scalar.value
-            if v < 0x80 {
-                bytes.append(Swift::UInt8(truncatingIfNeeded: v))
-            } else if v < 0x800 {
-                bytes.append(Swift::UInt8(0xC0 | (v >> 6)))
-                bytes.append(Swift::UInt8(0x80 | (v & 0x3F)))
-            } else if v < 0x1_0000 {
-                bytes.append(Swift::UInt8(0xE0 | (v >> 12)))
-                bytes.append(Swift::UInt8(0x80 | ((v >> 6) & 0x3F)))
-                bytes.append(Swift::UInt8(0x80 | (v & 0x3F)))
-            } else {
-                bytes.append(Swift::UInt8(0xF0 | (v >> 18)))
-                bytes.append(Swift::UInt8(0x80 | ((v >> 12) & 0x3F)))
-                bytes.append(Swift::UInt8(0x80 | ((v >> 6) & 0x3F)))
-                bytes.append(Swift::UInt8(0x80 | (v & 0x3F)))
+        static func value(
+            leading lead: Swift::UInt8,
+            _ iterator: inout Swift::String.UTF8View.Iterator
+        ) -> Swift::UInt32 {
+            let length = (~lead).leadingZeroBitCount
+            var value = Swift::UInt32(lead & (0xFF >> length))
+            for _ in 0..<Swift::max(length - 1, 0) {
+                guard let next = iterator.next() else { break }
+                value = value << 6 | Swift::UInt32(next & 0x3F)
             }
+            return value
         }
 
         @usableFromInline
         static func parseScalarClass(
-            _ iterator: inout Swift::String.UnicodeScalarView.Iterator,
+            _ iterator: inout Swift::String.UTF8View.Iterator,
             pattern: Swift::String,
             startPosition: Swift::Int
         ) throws(Glob.Error) -> Glob.Scalar.Class {
@@ -164,7 +157,7 @@
             var negated = false
             var scalars: Swift::Set<Swift::UInt32> = []
             var ranges: [Swift::ClosedRange<Swift::UInt32>] = []
-            var previousScalar: Unicode.Scalar? = nil
+            var previousScalar: Swift::UInt32? = nil
             var expectingRangeEnd = false
 
             guard var first = iterator.next() else {
@@ -175,7 +168,7 @@
                 )
             }
             position += 1
-            if first == "!" || first == "^" {
+            if first == ASCII.Character.Graphic.exclamationPoint || first == ASCII.Character.Graphic.circumflexAccent {
                 negated = true
                 guard let member = iterator.next() else {
                     throw .invalidPattern(
@@ -187,17 +180,18 @@
                 position += 1
                 first = member
             }
-            previousScalar = first
-            scalars.insert(first.value)
+            let firstValue = value(leading: first, &iterator)
+            previousScalar = firstValue
+            scalars.insert(firstValue)
 
-            while let scalar = iterator.next() {
+            while let byte = iterator.next() {
                 position += 1
 
-                if scalar == "]" {
+                if byte == ASCII.Character.Graphic.rightBracket {
 
                     if expectingRangeEnd {
 
-                        scalars.insert(Unicode.Scalar("-").value)
+                        scalars.insert(Swift::UInt32(ASCII.Character.Graphic.hyphen))
                     }
                     return Glob.Scalar.Class(
                         negated: negated,
@@ -206,29 +200,31 @@
                     )
                 }
 
-                if scalar == "-" && previousScalar != nil {
+                if byte == ASCII.Character.Graphic.hyphen && previousScalar != nil {
                     expectingRangeEnd = true
                     continue
                 }
 
+                let scalar = value(leading: byte, &iterator)
+
                 if expectingRangeEnd {
 
                     if let start = previousScalar {
-                        guard start.value <= scalar.value else {
+                        guard start <= scalar else {
                             throw .invalidPattern(
                                 pattern: pattern,
                                 position: position,
                                 reason: .invalidRange
                             )
                         }
-                        ranges.append(start.value...scalar.value)
+                        ranges.append(start...scalar)
 
-                        scalars.remove(start.value)
+                        scalars.remove(start)
                     }
                     expectingRangeEnd = false
                     previousScalar = nil
                 } else {
-                    scalars.insert(scalar.value)
+                    scalars.insert(scalar)
                     previousScalar = scalar
                 }
             }

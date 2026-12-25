@@ -183,6 +183,22 @@
         }
 
         @Test
+        func `Characters outside ASCII stay whole in literals, classes and after an escape`() throws {
+            let cases: [(source: String, atoms: [Glob.Atom])] = [
+                ("é€𝄞*", [.literal(Array("é€𝄞".utf8)), .star]),
+                (#"\é\*\?\[€"#, [.literal(Array("é*?[€".utf8))]),
+                (#"\\?"#, [.literal(Array(#"\"#.utf8)), .question]),
+                ("[à-ö]", [.scalar(.init(negated: false, ranges: [0xE0...0xF6], scalars: []))]),
+                ("[€-𝄞é]", [.scalar(.init(negated: false, ranges: [0x20AC...0x1D11E], scalars: [0xE9]))]),
+                ("[!é𝄞-]", [.scalar(.init(negated: true, ranges: [], scalars: [0xE9, 0x1D11E, 0x2D]))]),
+            ]
+            for (source, atoms) in cases {
+                let pattern = try Glob.Pattern.parse(source)
+                #expect(pattern.segments == [.pattern(atoms)], "\(source)")
+            }
+        }
+
+        @Test
         func `A negated class matches every scalar outside its members`() throws {
             let pattern = try Glob.Pattern.parse("[!]a]")
             guard case .pattern(let atoms) = pattern.segments.first, case .scalar(let scalarClass) = atoms.first else {
@@ -213,6 +229,8 @@
                 ("[!", .invalidPattern(pattern: "[!", position: 2, reason: .unterminatedClass)),
                 ("[b-a]", .invalidPattern(pattern: "[b-a]", position: 4, reason: .invalidRange)),
                 (#"ab\"#, .invalidPattern(pattern: #"ab\"#, position: 3, reason: .unexpectedEnd)),
+                ("é[ü-a]", .invalidPattern(pattern: "é[ü-a]", position: 5, reason: .invalidRange)),
+                (#"𝄞\é\"#, .invalidPattern(pattern: #"𝄞\é\"#, position: 4, reason: .unexpectedEnd)),
                 ("dir/x[b-a]", .invalidPattern(pattern: "x[b-a]", position: 5, reason: .invalidRange)),
             ]
             for (source, error) in cases {
